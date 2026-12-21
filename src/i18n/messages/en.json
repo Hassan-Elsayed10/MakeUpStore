@@ -56,11 +56,22 @@
     "rating": "Rating",
     "variant": "Variant",
     "variants": "Variants",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "searchPlaceholder": "Search products",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "toggleTheme": "Switch light or dark theme",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "previous": "Previous",
+    "next": "Next",
+    "directions": "Get directions",
+    "orderOnWhatsapp": "Order on WhatsApp",
+    "wholesaleNote": "Wholesale prices from the first piece"
   },
   "home": {
-    "heroTitle": "Discover Your Perfect Look",
-    "heroSubtitle": "Premium makeup products crafted for every skin tone and style. Elevate your beauty routine with our curated collection.",
+    "heroTitle": "Beauty at wholesale prices, from the first piece",
+    "heroSubtitle": "Genuine makeup, skincare, hair care and tools from our showroom in Souq Souria, Alexandria. Order online and confirm on WhatsApp.",
     "shopNow": "Shop Now",
     "exploreCollection": "Explore Collection",
     "featuredProducts": "Featured Products",
@@ -77,7 +88,7 @@
     "specialOffers": "Special Offers",
     "offersSubtitle": "Limited time deals on your favorite products",
     "onSale": "On Sale",
-    "badge": "Premium Beauty Collection"
+    "seeOffers": "See offers"
   },
   "products": {
     "title": "Our Products",
@@ -103,7 +114,10 @@
     "uploadLimits": "PNG, JPG, WebP up to 5 MB",
     "replace": "Replace",
     "remove": "Remove",
-    "dropImage": "Drop image here, or browse"
+    "dropImage": "Drop image here, or browse",
+    "showMore": "Show more",
+    "productCount": "{count, plural, =1 {1 product} other {# products}}",
+    "clearFilters": "Clear search and filters"
   },
   "cart": {
     "title": "Shopping Cart",

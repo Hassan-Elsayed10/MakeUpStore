@@ -1,13 +1,12 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Award, Leaf, BadgePercent, Tag, Sparkles, Heart } from 'lucide-react';
-import { useRef } from 'react';
+import Image from 'next/image';
+import { Link } from '@/i18n/routing';
+import { buttonStyles } from '@/components/ui/Button';
+import { Award, BadgePercent, Tag } from 'lucide-react';
 
 export function WhyChooseUs() {
   const t = useTranslations('home');
-  const ref = useRef<HTMLElement>(null);
+  const ct = useTranslations('common');
 
   const features = [
     { icon: Award, title: t('quality'), desc: t('qualityDesc') },
@@ -16,49 +15,35 @@ export function WhyChooseUs() {
   ];
 
   return (
-    <section ref={ref} className="py-24 bg-white dark:bg-neutral-950 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center mb-20 transform-gpu"
-        >
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-neutral-900 dark:text-white mb-4">
+    <section className="py-16 lg:py-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-10 lg:gap-20 items-center">
+        <div className="relative aspect-[4/3] lg:aspect-[5/6] rounded-3xl overflow-hidden">
+          <Image
+            src="/images/powders.jpg"
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+        <div>
+          <h2 className="text-3xl lg:text-5xl font-semibold leading-tight rtl:leading-snug text-neutral-900 dark:text-white text-balance">
             {t('whyChooseUs')}
           </h2>
-        </motion.div>
-
-        <div className="grid md:grid-cols-3 gap-8">
-          {features.map((feature, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="group relative transform-gpu"
-            >
-              <div className="relative p-8 sm:p-10 rounded-3xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-primary-300 dark:hover:border-primary-700 transition-all duration-500 hover:shadow-2xl hover:-translate-y-1 h-full">
-                {/* Numbered badge */}
-                <div className="absolute -top-5 start-8 w-10 h-10 rounded-full bg-primary-600 text-white flex items-center justify-center text-lg font-bold shadow-lg shadow-primary-600/30">
-                  {index + 1}
+          <ul className="mt-8 divide-y divide-neutral-200 dark:divide-neutral-800">
+            {features.map((feature) => (
+              <li key={feature.title} className="flex gap-5 py-6">
+                <feature.icon className="w-7 h-7 shrink-0 text-primary-600 dark:text-primary-300" strokeWidth={1.5} />
+                <div>
+                  <h3 className="text-lg font-medium text-neutral-900 dark:text-white">{feature.title}</h3>
+                  <p className="mt-1 text-neutral-600 dark:text-neutral-400">{feature.desc}</p>
                 </div>
-
-                <div className="mt-4 mb-6 w-14 h-14 rounded-2xl bg-white dark:bg-neutral-800 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-500">
-                  <feature.icon className="w-7 h-7 text-primary-500" />
-                </div>
-
-                <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-3">
-                  {feature.title}
-                </h3>
-                <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  {feature.desc}
-                </p>
-              </div>
-            </motion.div>
-          ))}
+              </li>
+            ))}
+          </ul>
+          <Link href="/about" className={buttonStyles('outline', 'lg', 'mt-6')}>
+            {ct('about')}
+          </Link>
         </div>
       </div>
     </section>

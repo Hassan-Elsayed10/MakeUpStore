@@ -31,6 +31,11 @@
     @apply bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-50;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-500;
+    outline-style: solid;
+  }
 }
 
 @layer utilities {
@@ -66,39 +71,31 @@ html.dark {
   color-scheme: dark;
 }
 
-/* Infinite marquee */
-.marquee-container {
-  overflow: hidden;
-  width: 100%;
+/* The hero photo melts into the section colour on its inner edge */
+.hero-photo {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
+  mask-image: linear-gradient(to bottom, transparent, #000 35%);
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 30s linear infinite;
-}
-
-[dir="rtl"] .marquee-track {
-  animation: marquee-rtl 30s linear infinite;
-}
-
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
+@media (min-width: 1024px) {
+  .hero-photo {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
+    mask-image: linear-gradient(to right, transparent, #000 35%);
   }
 
-  100% {
-    transform: translateX(-50%);
+  [dir="rtl"] .hero-photo {
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 35%);
+    mask-image: linear-gradient(to left, transparent, #000 35%);
   }
 }
 
-@keyframes marquee-rtl {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(50%);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

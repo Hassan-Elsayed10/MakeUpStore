@@ -1,104 +1,55 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
+import { Link } from '@/i18n/routing';
+import { buttonStyles } from '@/components/ui/Button';
 import { ProductCard } from '@/components/products/ProductCard';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Zap } from 'lucide-react';
+import type { Product } from '@/types/product';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef } from 'react';
 
-interface Product {
-  id: number;
-  nameEn: string;
-  nameAr: string;
-  descriptionEn: string | null;
-  descriptionAr: string | null;
-  price: string;
-  discountPrice: string | null;
-  isOnSale: boolean | null;
-  image: string | null;
-  categoryId: number | null;
-  featured: boolean | null;
-  outOfStock: boolean | null;
-}
+const arrowButton =
+  'w-11 h-11 hidden sm:flex items-center justify-center rounded-full border border-primary-400 text-white hover:bg-primary-700 transition-colors';
 
 export function Offers({ products }: { products: Product[] }) {
   const t = useTranslations('home');
+  const ct = useTranslations('common');
   const locale = useLocale();
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const sectionRef = useRef<HTMLElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
 
-  const scroll = (direction: 'left' | 'right') => {
-    if (!scrollRef.current) return;
-    const amount = 320;
-    scrollRef.current.scrollBy({
-      left: direction === 'left' ? -amount : amount,
-      behavior: 'smooth',
-    });
+  const scroll = (step: 1 | -1) => {
+    const direction = locale === 'ar' ? -step : step;
+    railRef.current?.scrollBy({ left: direction * 600, behavior: 'smooth' });
   };
 
-  if (products.length === 0) return null;
-
   return (
-    <section ref={sectionRef} className="py-24 bg-neutral-900 overflow-hidden relative">
-      {/* Background decoration */}
-      <div className="absolute top-0 right-0 w-1/3 h-full bg-primary-900/10 blur-3xl rounded-full translate-x-1/2" />
-      <div className="absolute bottom-0 left-0 w-1/3 h-full bg-accent-900/10 blur-3xl rounded-full -translate-x-1/2" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 transform-gpu"
-        >
-          <div>
-            <div className="flex items-center gap-2 text-accent-400 mb-2 font-semibold">
-              <Zap className="w-5 h-5 fill-current" />
-              <span className="uppercase tracking-wider text-sm">{t('onSale')}</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-white mb-3">
-              {t('specialOffers')}
-            </h2>
-            <p className="text-neutral-400 max-w-xl text-lg">
-              {t('offersSubtitle')}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => scroll('left')}
-              aria-label="Previous offers"
-              className="p-3 rounded-full border border-neutral-700 hover:bg-neutral-800 transition-colors"
-            >
-              <ChevronLeft className="w-5 h-5 text-neutral-400" />
-            </button>
-            <button
-              onClick={() => scroll('right')}
-              aria-label="Next offers"
-              className="p-3 rounded-full border border-neutral-700 hover:bg-neutral-800 transition-colors"
-            >
-              <ChevronRight className="w-5 h-5 text-neutral-400" />
-            </button>
-          </div>
-        </motion.div>
+    <section className="py-16 lg:py-24 bg-primary-800 text-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h2 className="text-3xl lg:text-4xl font-semibold">{t('specialOffers')}</h2>
+          <p className="mt-2 text-primary-100">{t('offersSubtitle')}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => scroll(-1)} aria-label={ct('previous')} className={arrowButton}>
+            <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
+          </button>
+          <button type="button" onClick={() => scroll(1)} aria-label={ct('next')} className={arrowButton}>
+            <ChevronRight className="w-5 h-5 rtl:rotate-180" />
+          </button>
+          <Link href="/offers" className={buttonStyles('accent', 'md', 'sm:ms-2')}>
+            {ct('viewAll')}
+          </Link>
+        </div>
       </div>
 
-      {/* Horizontal scroll carousel */}
       <div
-        ref={scrollRef}
-        className="flex gap-6 overflow-x-auto scrollbar-hide px-4 sm:px-6 lg:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] pb-4 relative z-10"
+        ref={railRef}
+        className="mt-10 flex gap-4 lg:gap-6 overflow-x-auto scrollbar-hide snap-x scroll-px-4 sm:scroll-px-6 px-4 sm:px-6 lg:px-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:scroll-px-[max(2rem,calc((100vw-80rem)/2+2rem))] pb-2"
       >
-        {products.map((product, index) => (
-          <motion.div
-            key={product.id}
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ delay: index * 0.08, duration: 0.5 }}
-            className="min-w-[220px] max-w-[220px] sm:min-w-[280px] sm:max-w-[280px] flex-shrink-0"
-          >
-            <ProductCard product={product} locale={locale} />
-          </motion.div>
+        {products.map((product) => (
+          <div key={product.id} className="w-[44vw] max-w-[13rem] sm:w-64 sm:max-w-none shrink-0 snap-start">
+            <ProductCard product={product} locale={locale} onDark />
+          </div>
         ))}
       </div>
     </section>

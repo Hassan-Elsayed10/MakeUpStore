@@ -1,28 +1,13 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { ProductCard } from '@/components/products/ProductCard';
-import { getLocalizedField } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
-import { SlidersHorizontal, Sparkles, Filter, PackageX } from 'lucide-react';
-import Image from 'next/image';
+import { Button } from '@/components/ui/Button';
+import { cn, getLocalizedField, normalizeSearch } from '@/lib/utils';
+import type { Product } from '@/types/product';
+import { ChevronDown, Search } from 'lucide-react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-
-interface Product {
-  id: number;
-  nameEn: string;
-  nameAr: string;
-  descriptionEn: string | null;
-  descriptionAr: string | null;
-  price: string;
-  discountPrice: string | null;
-  isOnSale: boolean | null;
-  image: string | null;
-  categoryId: number | null;
-  featured: boolean | null;
-  outOfStock: boolean | null;
-}
 
 interface Category {
   id: number;
@@ -30,6 +15,11 @@ interface Category {
   nameAr: string;
   slug: string;
 }
+
+const PAGE_SIZE = 24;
+
+const effectivePrice = (p: Product) =>
+  parseFloat(p.isOnSale && p.discountPrice ? p.discountPrice : p.price);
 
 export function ProductsPageClient({
   products,
@@ -46,168 +36,165 @@ export function ProductsPageClient({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const urlQuery = searchParams.get('q') ?? '';
+
+  const [query, setQuery] = useState(urlQuery);
   const [sort, setSort] = useState('newest');
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const lastWritten = useRef(urlQuery);
 
-  // Use the prop instead of state to avoid mismatch with URL
-  const filterCategory = selectedCategory;
+  // Follow searches made from the header, but ignore our own URL updates.
+  useEffect(() => {
+    if (urlQuery === lastWritten.current) return;
+    lastWritten.current = urlQuery;
+    setQuery(urlQuery);
+  }, [urlQuery]);
 
-  const handleCategoryChange = (slug: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (slug) {
-      params.set('category', slug);
-    } else {
-      params.delete('category');
-    }
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  // Keep the URL shareable without a navigation per keystroke.
+  useEffect(() => {
+    const next = query.trim();
+    if (next === lastWritten.current) return;
+    const timer = setTimeout(() => {
+      lastWritten.current = next;
+      const params = new URLSearchParams(window.location.search);
+      if (next) params.set('q', next);
+      else params.delete('q');
+      const search = params.toString();
+      window.history.replaceState(null, '', search ? `${pathname}?${search}` : pathname);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [query, pathname]);
+
+  useEffect(() => {
+    setVisible(PAGE_SIZE);
+  }, [query, sort, selectedCategory]);
+
+  const goTo = (slug: string, nextQuery: string) => {
+    const params = new URLSearchParams();
+    if (slug) params.set('category', slug);
+    if (nextQuery) params.set('q', nextQuery);
+    lastWritten.current = nextQuery;
+    const search = params.toString();
+    router.push(search ? `${pathname}?${search}` : pathname, { scroll: false });
   };
 
   const filteredProducts = useMemo(() => {
-    let filtered = [...products];
+    const category = categories.find((c) => c.slug === selectedCategory);
+    const words = normalizeSearch(query).split(/\s+/).filter(Boolean);
 
-    if (filterCategory) {
-      const cat = categories.find((c) => c.slug === filterCategory);
-      if (cat) {
-        filtered = filtered.filter((p) => p.categoryId === cat.id);
-      }
-    }
+    const filtered = products.filter((p) => {
+      if (category && p.categoryId !== category.id) return false;
+      if (words.length === 0) return true;
+      const haystack = normalizeSearch(
+        [p.nameEn, p.nameAr, p.descriptionEn, p.descriptionAr].filter(Boolean).join(' ')
+      );
+      return words.every((word) => haystack.includes(word));
+    });
 
     switch (sort) {
       case 'price-low':
-        filtered.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
-        break;
+        return filtered.sort((a, b) => effectivePrice(a) - effectivePrice(b));
       case 'price-high':
-        filtered.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
-        break;
+        return filtered.sort((a, b) => effectivePrice(b) - effectivePrice(a));
       default:
-        filtered.sort((a, b) => b.id - a.id);
+        return filtered.sort((a, b) => b.id - a.id);
     }
+  }, [products, sort, selectedCategory, categories, query]);
 
-    return filtered;
-  }, [products, sort, filterCategory, categories]);
+  const chips = [
+    { slug: '', label: ct('all') },
+    ...categories.map((c) => ({ slug: c.slug, label: getLocalizedField(c, 'name', locale) })),
+  ];
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      {/* Hero Header */}
-      <section className="relative h-[40vh] min-h-[300px] flex items-center justify-center overflow-hidden">
-        <Image
-          src="/products_hero.png"
-          alt="Our Collection"
-          fill
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-neutral-950/40 backdrop-blur-[2px]" />
-        <div className="relative z-10 text-center px-4 transform-gpu">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <Sparkles className="w-10 h-10 text-primary-400 mx-auto mb-4" />
-            <h1 className="text-4xl md:text-6xl font-bold font-display text-white mb-4 tracking-tight">
-              {t('title')}
-            </h1>
-            <p className="text-primary-50/80 max-w-2xl mx-auto text-lg italic">
-              {t('subtitle')}
-            </p>
-          </motion.div>
-        </div>
-      </section>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-14 pb-20">
+      <h1 className="text-4xl lg:text-5xl font-semibold text-neutral-900 dark:text-white">{t('title')}</h1>
+      <p className="mt-3 text-neutral-600 dark:text-neutral-400">{t('subtitle')}</p>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-        {/* Toolbar */}
-        <div className="bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border border-border rounded-[2rem] p-4 sm:p-6 shadow-xl shadow-black/5 mb-12">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            {/* Category selection */}
-            <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide pb-2 md:pb-0">
-              <div className="flex items-center gap-2 p-2 px-3 rounded-xl bg-primary-100/50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400">
-                <Filter className="w-4 h-4" />
-                <span className="text-sm font-semibold uppercase tracking-wider">{ct('categories')}</span>
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleCategoryChange('')}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${!filterCategory
-                      ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/20'
-                      : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-primary-50 dark:hover:bg-primary-900/30'
-                    }`}
-                >
-                  {ct('all')}
-                </button>
-                {categories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => handleCategoryChange(cat.slug)}
-                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${filterCategory === cat.slug
-                        ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/20'
-                        : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-primary-50 dark:hover:bg-primary-900/30'
-                      }`}
-                  >
-                    {getLocalizedField(cat, 'name', locale)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Sorting */}
-            <div className="flex items-center gap-3 self-end md:self-auto border-t md:border-t-0 pt-4 md:pt-0 border-border">
-              <SlidersHorizontal className="w-4 h-4 text-neutral-400" />
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                className="text-sm bg-transparent border-none focus:ring-0 text-neutral-700 dark:text-neutral-300 font-medium cursor-pointer"
+      <div className="mt-8 flex flex-col lg:flex-row lg:items-center gap-4">
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 py-1 sm:-mx-1 sm:px-1">
+          {chips.map((chip) => {
+            const active = selectedCategory === chip.slug;
+            return (
+              <button
+                key={chip.slug || 'all'}
+                type="button"
+                onClick={() => goTo(chip.slug, query.trim())}
+                aria-pressed={active}
+                className={cn(
+                  'h-10 px-5 rounded-full text-sm font-medium whitespace-nowrap transition-colors',
+                  active
+                    ? 'bg-primary-600 text-white'
+                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-primary-100 dark:hover:bg-primary-900'
+                )}
               >
-                <option value="newest">{t('sortNewest')}</option>
-                <option value="price-low">{t('sortPriceLow')}</option>
-                <option value="price-high">{t('sortPriceHigh')}</option>
-              </select>
-            </div>
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3 lg:ms-auto">
+          <div className="relative sm:flex-1 lg:w-64">
+            <Search className="absolute start-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500 pointer-events-none" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={ct('searchPlaceholder')}
+              aria-label={ct('searchPlaceholder')}
+              className="w-full h-11 ps-10 pe-4 rounded-full border border-neutral-300 dark:border-neutral-700 bg-transparent text-base sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
+            />
+          </div>
+          <div className="relative">
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              aria-label={t('sortBy')}
+              className="w-full h-11 ps-4 pe-10 appearance-none rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-base sm:text-sm text-neutral-800 dark:text-neutral-200 cursor-pointer"
+            >
+              <option value="newest">{t('sortNewest')}</option>
+              <option value="price-low">{t('sortPriceLow')}</option>
+              <option value="price-high">{t('sortPriceHigh')}</option>
+            </select>
+            <ChevronDown className="absolute end-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500 pointer-events-none" />
           </div>
         </div>
-
-        {/* Product Grid */}
-        <AnimatePresence mode="wait">
-          {filteredProducts.length > 0 ? (
-            <motion.div
-              key={filterCategory || 'all'}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 sm:gap-x-6 gap-y-6 sm:gap-y-10"
-            >
-              {filteredProducts.map((product, index) => (
-                <motion.div
-                  key={product.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: (index % 12) * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="transform-gpu"
-                >
-                  <ProductCard product={product} locale={locale} />
-                </motion.div>
-              ))}
-            </motion.div>
-          ) : (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-32 space-y-4"
-            >
-              <div className="w-20 h-20 rounded-full bg-neutral-100 dark:bg-neutral-900 flex items-center justify-center mx-auto">
-                <PackageX className="w-10 h-10 text-neutral-400" />
-              </div>
-              <h3 className="text-xl font-bold text-neutral-900 dark:text-white">{t('noProducts')}</h3>
-              <button
-                onClick={() => handleCategoryChange('')}
-                className="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
-              >
-                {ct('viewAll')}
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
+
+      {filteredProducts.length > 0 ? (
+        <>
+          <p aria-live="polite" className="mt-8 text-sm text-neutral-600 dark:text-neutral-400">
+            {t('productCount', { count: filteredProducts.length })}
+          </p>
+          <div className="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 lg:gap-x-6 lg:gap-y-10">
+            {filteredProducts.slice(0, visible).map((product) => (
+              <ProductCard key={product.id} product={product} locale={locale} />
+            ))}
+          </div>
+          {visible < filteredProducts.length && (
+            <div className="mt-12 text-center">
+              <Button variant="outline" size="lg" onClick={() => setVisible(visible + PAGE_SIZE)}>
+                {t('showMore')}
+              </Button>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="py-24 text-center">
+          <h2 className="text-xl font-medium text-neutral-900 dark:text-white">{t('noProducts')}</h2>
+          <Button
+            variant="outline"
+            className="mt-6"
+            onClick={() => {
+              setQuery('');
+              goTo('', '');
+            }}
+          >
+            {t('clearFilters')}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

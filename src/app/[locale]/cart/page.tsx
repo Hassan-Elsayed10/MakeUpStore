@@ -3,15 +3,13 @@
 import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { useCart } from '@/providers/CartProvider';
-import { Button } from '@/components/ui/Button';
+import { Button, buttonStyles } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { formatPrice } from '@/lib/utils';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import { formatPrice, WHATSAPP_NUMBER } from '@/lib/utils';
 import { useToast } from '@/providers/ToastProvider';
-import { motion } from 'framer-motion';
 import { ShoppingBag, Trash2, Plus, Minus, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-
-const WHATSAPP_NUMBER = '201281834012';
 
 export default function CartPage() {
   const t = useTranslations('cart');
@@ -98,165 +96,146 @@ export default function CartPage() {
     window.open(url, '_blank');
   };
 
+  const stepButton =
+    'w-10 h-10 flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors';
+
+  if (items.length === 0) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32 text-center">
+        <span className="inline-flex w-20 h-20 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-200">
+          <ShoppingBag className="w-8 h-8" strokeWidth={1.5} />
+        </span>
+        <h1 className="mt-6 text-3xl font-semibold text-neutral-900 dark:text-white">{t('empty')}</h1>
+        <p className="mt-3 text-neutral-600 dark:text-neutral-400">{t('emptyMessage')}</p>
+        <Link href="/products" className={buttonStyles('primary', 'lg', 'mt-8')}>
+          {ct('continueShopping')}
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-white dark:bg-neutral-950">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-3xl font-bold font-display text-neutral-900 dark:text-white mb-8"
-        >
-          {t('title')}
-        </motion.h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-14 pb-20">
+      <h1 className="text-4xl lg:text-5xl font-semibold text-neutral-900 dark:text-white">{t('title')}</h1>
 
-        {items.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-20"
-          >
-            <ShoppingBag className="w-16 h-16 text-neutral-300 dark:text-neutral-700 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-neutral-900 dark:text-white mb-2">
-              {t('empty')}
-            </h2>
-            <p className="text-neutral-500 mb-6">{t('emptyMessage')}</p>
-            <Link href="/products">
-              <Button>{ct('continueShopping')}</Button>
-            </Link>
-          </motion.div>
-        ) : (
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* Cart Items */}
-            <div className="lg:col-span-2 space-y-4">
-              {items.map((item, index) => (
-                <motion.div
-                  key={item.productId}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="flex gap-4 p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
-                >
-                  <div className="w-20 h-20 rounded-lg bg-gradient-to-br from-primary-50 to-accent-50 dark:from-neutral-800 dark:to-neutral-800 flex-shrink-0 overflow-hidden">
-                    {item.image ? (
-                      <img src={item.image} alt={locale === 'ar' ? item.nameAr : item.nameEn} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ShoppingBag className="w-8 h-8 text-primary-200" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-neutral-900 dark:text-white truncate">
-                      {locale === 'ar' ? item.nameAr : item.nameEn}
-                    </h3>
-                    <p className="text-sm text-primary-600 dark:text-primary-400 font-semibold mt-1">
-                      {formatPrice(item.price)}
-                    </p>
-                    {item.variantName && (
-                      <p className="text-xs text-neutral-500 mt-1">{ct('variant')}: {item.variantName}</p>
-                    )}
-
-                    <div className="flex items-center gap-3 mt-2">
-                      <div className="flex items-center border border-neutral-300 dark:border-neutral-700 rounded-lg">
-                        <button
-                          onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId)}
-                          className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="px-3 text-sm font-medium">{item.quantity}</span>
-                        <button
-                          onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId)}
-                          className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
-                      <button
-                        onClick={() => removeItem(item.productId, item.variantId)}
-                        className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950 rounded-lg transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+      <div className="mt-8 grid lg:grid-cols-[minmax(0,1fr)_24rem] gap-10 lg:gap-16 items-start">
+        <ul className="divide-y divide-neutral-200 dark:divide-neutral-800 border-y border-neutral-200 dark:border-neutral-800">
+          {items.map((item) => {
+            const name = locale === 'ar' ? item.nameAr : item.nameEn;
+            return (
+              <li key={`${item.productId}-${item.variantId ?? 'base'}`} className="flex gap-4 sm:gap-6 py-6">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+                  {item.image ? (
+                    <img src={item.image} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <ShoppingBag className="w-7 h-7 text-neutral-300 dark:text-neutral-600" />
                     </div>
-                  </div>
-
-                  <div className="text-end">
-                    <p className="font-semibold text-neutral-900 dark:text-white">
-                      {formatPrice(item.price * item.quantity)}
-                    </p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Summary */}
-            <div className="lg:col-span-1">
-              <div className="sticky top-24 p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900">
-                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4">
-                  {t('orderSummary')}
-                </h2>
-
-                <div className="space-y-3 mb-6">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-neutral-600 dark:text-neutral-400">{ct('subtotal')}</span>
-                    <span className="font-medium">{formatPrice(totalPrice)}</span>
-                  </div>
-                  <div className="border-t border-neutral-200 dark:border-neutral-700 pt-3 flex justify-between">
-                    <span className="font-semibold">{ct('total')}</span>
-                    <span className="font-bold text-lg text-primary-600 dark:text-primary-400">
-                      {formatPrice(totalPrice)}
-                    </span>
-                  </div>
+                  )}
                 </div>
 
-                {showCheckout ? (
-                    <form onSubmit={handlePlaceOrder} className="space-y-4">
-                      <h3 className="text-sm font-semibold">{cht('customerInfo')}</h3>
-                      <Input
-                        placeholder={cht('name')}
-                        value={form.name}
-                        onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        required
-                      />
-                      <Input
-                        type="text"
-                        placeholder={cht('address')}
-                        value={form.address}
-                        onChange={(e) => setForm({ ...form, address: e.target.value })}
-                        required
-                      />
-                      <Input
-                        type="tel"
-                        placeholder={cht('phone')}
-                        value={form.phone}
-                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                        required
-                      />
-                      <Button type="submit" className="w-full" disabled={submitting}>
-                        {t('placeOrder')}
-                      </Button>
-                      <Button
+                <div className="flex-1 min-w-0 flex flex-col">
+                  <div className="flex flex-col sm:flex-row sm:justify-between gap-x-6 gap-y-1">
+                    <div className="min-w-0">
+                      <h2 className="font-medium text-neutral-900 dark:text-white line-clamp-2">{name}</h2>
+                      {item.variantName && (
+                        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+                          {ct('variant')}: {item.variantName}
+                        </p>
+                      )}
+                    </div>
+                    <p className="font-semibold text-neutral-900 dark:text-white whitespace-nowrap">
+                      {formatPrice(item.price * item.quantity, locale)}
+                    </p>
+                  </div>
+
+                  <div className="mt-auto pt-3 flex items-center gap-2">
+                    <div className="flex items-center rounded-full border border-neutral-300 dark:border-neutral-700 overflow-hidden">
+                      <button
                         type="button"
-                        variant="ghost"
-                        className="w-full"
-                        onClick={() => setShowCheckout(false)}
+                        onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId)}
+                        aria-label={`${ct('decrease')}: ${name}`}
+                        className={stepButton}
                       >
-                        {ct('cancel')}
-                      </Button>
-                    </form>
-                  ) : (
-                    <Button className="w-full" onClick={() => setShowCheckout(true)}>
-                      {ct('checkout')}
-                      <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-                    </Button>
-                  )}
-              </div>
-            </div>
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="min-w-[1.5rem] text-center text-sm font-medium">{item.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId)}
+                        aria-label={`${ct('increase')}: ${name}`}
+                        className={stepButton}
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.productId, item.variantId)}
+                      aria-label={`${ct('removeFromCart')}: ${name}`}
+                      className="w-10 h-10 flex items-center justify-center rounded-full text-neutral-600 dark:text-neutral-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950 dark:hover:text-red-300 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <aside className="lg:sticky lg:top-28 p-6 lg:p-8 rounded-3xl bg-primary-50 dark:bg-neutral-900">
+          <h2 className="text-xl font-semibold text-neutral-900 dark:text-white">{t('orderSummary')}</h2>
+          <div className="mt-5 flex items-baseline justify-between gap-4">
+            <span className="text-neutral-700 dark:text-neutral-300">{ct('total')}</span>
+            <span className="text-2xl font-semibold text-primary-600 dark:text-primary-300">
+              {formatPrice(totalPrice, locale)}
+            </span>
           </div>
-        )}
+
+          {showCheckout ? (
+            <form onSubmit={handlePlaceOrder} className="mt-6 pt-6 border-t border-primary-200 dark:border-neutral-700 space-y-4">
+              <h3 className="font-medium text-neutral-900 dark:text-white">{cht('customerInfo')}</h3>
+              <Input
+                id="checkout-name"
+                label={cht('name')}
+                autoComplete="name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+              />
+              <Input
+                id="checkout-address"
+                label={cht('address')}
+                autoComplete="street-address"
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+                required
+              />
+              <Input
+                id="checkout-phone"
+                type="tel"
+                label={cht('phone')}
+                autoComplete="tel"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                required
+              />
+              <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+                <WhatsAppIcon className="w-5 h-5" />
+                {t('placeOrder')}
+              </Button>
+              <Button type="button" variant="ghost" className="w-full" onClick={() => setShowCheckout(false)}>
+                {ct('cancel')}
+              </Button>
+            </form>
+          ) : (
+            <Button size="lg" className="mt-6 w-full" onClick={() => setShowCheckout(true)}>
+              {ct('checkout')}
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+            </Button>
+          )}
+        </aside>
       </div>
     </div>
   );

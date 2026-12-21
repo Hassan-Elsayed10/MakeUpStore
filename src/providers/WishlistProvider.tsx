@@ -14,6 +14,7 @@ interface WishlistContextType {
   items: WishlistItem[];
   addItem: (item: WishlistItem) => void;
   removeItem: (productId: number) => void;
+  updatePrice: (productId: number, price: number) => void;
   isInWishlist: (productId: number) => boolean;
   toggleItem: (item: WishlistItem) => void;
 }
@@ -51,6 +52,14 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     setItems((prev) => prev.filter((i) => i.productId !== productId));
   }, []);
 
+  const updatePrice = useCallback((productId: number, price: number) => {
+    setItems((prev) =>
+      prev.some((i) => i.productId === productId && i.price !== price)
+        ? prev.map((i) => (i.productId === productId ? { ...i, price } : i))
+        : prev
+    );
+  }, []);
+
   const isInWishlist = useCallback(
     (productId: number) => items.some((i) => i.productId === productId),
     [items]
@@ -68,7 +77,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <WishlistContext.Provider value={{ items, addItem, removeItem, isInWishlist, toggleItem }}>
+    <WishlistContext.Provider value={{ items, addItem, removeItem, updatePrice, isInWishlist, toggleItem }}>
       {children}
     </WishlistContext.Provider>
   );

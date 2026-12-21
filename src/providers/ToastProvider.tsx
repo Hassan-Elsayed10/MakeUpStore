@@ -34,21 +34,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const icons = {
-    success: <CheckCircle className="w-5 h-5 text-green-500" />,
-    error: <AlertCircle className="w-5 h-5 text-red-500" />,
-    info: <Info className="w-5 h-5 text-blue-500" />,
-  };
-
-  const bgColors = {
-    success: 'bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800',
-    error: 'bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800',
-    info: 'bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800',
+    success: <CheckCircle className="w-5 h-5 shrink-0 text-pistachio-300" />,
+    error: <AlertCircle className="w-5 h-5 shrink-0 text-red-300" />,
+    info: <Info className="w-5 h-5 shrink-0 text-primary-200" />,
   };
 
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2">
+      <div role="status" className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:end-6 sm:bottom-6 z-[100] flex flex-col gap-2">
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
@@ -56,15 +50,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg min-w-[300px] ${bgColors[toast.type]}`}
+              className="flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-primary-900 text-white shadow-lg sm:min-w-[300px]"
             >
               {icons[toast.type]}
-              <p className="flex-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              <p className="flex-1 text-sm font-medium">
                 {toast.message}
               </p>
               <button
                 onClick={() => removeToast(toast.id)}
-                className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
+                aria-label="Close"
+                className="text-primary-200 hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>

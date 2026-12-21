@@ -2,7 +2,6 @@ import { db } from '@/db';
 import { products, categories } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { Hero } from '@/components/home/Hero';
-import { Marquee } from '@/components/home/Marquee';
 import { FeaturedProducts } from '@/components/home/FeaturedProducts';
 import { Offers } from '@/components/home/Offers';
 import { Categories } from '@/components/home/Categories';
@@ -88,10 +87,9 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
-      <Marquee />
+      {allCategories.length > 0 && <Categories categories={allCategories} />}
       {featuredProducts.length > 0 && <FeaturedProducts products={featuredProducts} />}
       {saleProducts.length > 0 && <Offers products={saleProducts} />}
-      {allCategories.length > 0 && <Categories categories={allCategories} />}
       <WhyChooseUs />
     </>
   );

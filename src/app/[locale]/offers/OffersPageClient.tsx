@@ -1,24 +1,11 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
+import Image from 'next/image';
+import { Link } from '@/i18n/routing';
+import { buttonStyles } from '@/components/ui/Button';
 import { ProductCard } from '@/components/products/ProductCard';
-import { motion } from 'framer-motion';
-import { Zap } from 'lucide-react';
-
-interface Product {
-  id: number;
-  nameEn: string;
-  nameAr: string;
-  descriptionEn: string | null;
-  descriptionAr: string | null;
-  price: string;
-  discountPrice: string | null;
-  isOnSale: boolean | null;
-  image: string | null;
-  categoryId: number | null;
-  featured: boolean | null;
-  outOfStock: boolean | null;
-}
+import type { Product } from '@/types/product';
 
 export function OffersPageClient({ products }: { products: Product[] }) {
   const t = useTranslations('home');
@@ -26,61 +13,42 @@ export function OffersPageClient({ products }: { products: Product[] }) {
   const locale = useLocale();
 
   return (
-    <div className="min-h-screen bg-white dark:bg-neutral-950">
-      {/* Header */}
-      <div className="bg-neutral-900 py-20 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-primary-900/20 blur-3xl rounded-full translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-1/2 h-full bg-accent-900/20 blur-3xl rounded-full -translate-x-1/2" />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="inline-flex items-center gap-2 text-accent-400 mb-4 px-4 py-1.5 rounded-full bg-accent-400/10 border border-accent-400/20 font-semibold uppercase tracking-wider text-sm"
-          >
-            <Zap className="w-4 h-4 fill-current" />
-            {ct('onSale')}
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl sm:text-5xl lg:text-6xl font-bold font-display text-white mb-6"
-          >
-            {t('specialOffers')}
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-neutral-400 max-w-2xl mx-auto text-lg"
-          >
-            {t('offersSubtitle')}
-          </motion.p>
+    <>
+      <section className="relative bg-primary-800 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-24 lg:py-32">
+          <div className="md:w-1/2 md:pe-10">
+            <h1 className="text-4xl lg:text-6xl font-semibold leading-tight rtl:leading-snug">{t('specialOffers')}</h1>
+            <p className="mt-4 text-lg text-primary-100">{t('offersSubtitle')}</p>
+          </div>
         </div>
-      </div>
+          <div className="relative h-56 md:absolute md:inset-y-0 md:end-0 md:h-auto md:w-1/2">
+            <Image
+              src="/images/lipstick.jpg"
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover object-[50%_22%]"
+            />
+          </div>
+      </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-8">
-            {products.map((product, index) => (
-              <motion.div
-                key={product.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <ProductCard product={product} locale={locale} />
-              </motion.div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 lg:gap-x-6 lg:gap-y-10">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} locale={locale} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-24 bg-neutral-50 dark:bg-neutral-900 rounded-3xl border border-dashed border-neutral-300 dark:border-neutral-800">
-            <Zap className="w-12 h-12 text-neutral-300 dark:text-neutral-700 mx-auto mb-4" />
-            <p className="text-neutral-500 text-lg">{ct('noResults')}</p>
+          <div className="py-20 text-center">
+            <p className="text-lg text-neutral-600 dark:text-neutral-400">{ct('noResults')}</p>
+            <Link href="/products" className={buttonStyles('primary', 'md', 'mt-6')}>
+              {ct('continueShopping')}
+            </Link>
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 }

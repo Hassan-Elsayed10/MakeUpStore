@@ -11,19 +11,42 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Wine, taken from the shadows of the rose logo
         primary: {
-          50: '#fdf2f8',
-          100: '#fce7f3',
-          200: '#fbcfe8',
-          300: '#f9a8d4',
-          400: '#f472b6',
-          500: '#ec4899',
-          600: '#db2777',
-          700: '#be185d',
-          800: '#9d174d',
-          900: '#831843',
-          950: '#500724',
+          50: '#fbf3f5',
+          100: '#f6e5e9',
+          200: '#eccad2',
+          300: '#dea4b2',
+          400: '#cc7a90',
+          500: '#b04764',
+          600: '#8a2443',
+          700: '#701a36',
+          800: '#5c182f',
+          900: '#42101f',
+          950: '#280912',
         },
+        // Neutrals with a slight rose tint
+        neutral: {
+          50: '#faf7f8',
+          100: '#f4eff1',
+          200: '#e7dfe2',
+          300: '#d1c6ca',
+          400: '#a3959b',
+          500: '#76686e',
+          600: '#5b4f54',
+          700: '#443a3f',
+          800: '#2d2529',
+          900: '#1e181b',
+          950: '#140f12',
+        },
+        pistachio: {
+          100: '#eff5de',
+          200: '#e0ebc2',
+          300: '#cddf9f',
+          400: '#b5cb7c',
+          700: '#4d6122',
+        },
+        blush: '#dccacc',
         accent: {
           50: '#fffbeb',
           100: '#fef3c7',
@@ -39,8 +62,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-playfair)', 'Georgia', 'serif'],
+        sans: ['var(--font-alexandria)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-alexandria)', 'system-ui', 'sans-serif'],
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',
