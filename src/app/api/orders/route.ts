@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 import { db } from '@/db';
 import { orders, orderItems, products, productVariants } from '@/db/schema';
 import { desc, inArray } from 'drizzle-orm';
 
 export async function GET() {
+  const denied = requireAdmin();
+  if (denied) return denied;
+
   try {
     const allOrders = await db.query.orders.findMany({
       with: { items: { with: { product: true, variant: true } } },

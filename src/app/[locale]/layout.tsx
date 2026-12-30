@@ -12,6 +12,10 @@ import { ToastProvider } from '@/providers/ToastProvider';
 import { FeatureFlagsProvider } from '@/providers/FeatureFlagsProvider';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { SeasonSync } from '@/components/season/SeasonSync';
+import { ChristmasMusic } from '@/components/season/ChristmasMusic';
+import { ChristmasLights } from '@/components/season/ChristmasLights';
+import { seasonScript } from '@/lib/season';
 import '@/app/globals.css';
 
 const alexandria = Alexandria({
@@ -145,6 +149,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={alexandria.variable} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: seasonScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -157,9 +162,12 @@ export default async function LocaleLayout({ children, params }: Props) {
               <CartProvider>
                 <WishlistProvider>
                   <ToastProvider>
+                    <SeasonSync />
                     <Header />
+                    <ChristmasLights />
                     <main className="flex-1">{children}</main>
                     <Footer />
+                    <ChristmasMusic />
                   </ToastProvider>
                 </WishlistProvider>
               </CartProvider>

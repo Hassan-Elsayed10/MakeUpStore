@@ -105,7 +105,8 @@ export function Footer() {
           </div>
         </div>
 
-        <p className="mt-14 pt-6 border-t border-primary-900 text-xs text-primary-300">
+        {/* Cached pages can carry last year's date past New Year */}
+        <p suppressHydrationWarning className="mt-14 pt-6 border-t border-primary-900 text-xs text-primary-300">
           &copy; {new Date().getFullYear()} {t('brand')}. {tf('rightsReserved')}
         </p>
       </div>

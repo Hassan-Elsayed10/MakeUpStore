@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 import { db } from '@/db';
 import { featureSettings } from '@/db/schema';
 import { eq } from 'drizzle-orm';
@@ -13,6 +14,9 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
+  const denied = requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { key, enabled } = body;

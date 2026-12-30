@@ -2,7 +2,7 @@
 
 import { useState, useEffect, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Link, usePathname } from '@/i18n/routing';
+import { Link, usePathname, useRouter } from '@/i18n/routing';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import {
@@ -33,10 +33,10 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
       if (res.ok) {
         onLogin();
       } else {
-        setError(t('loginError'));
+        setError(res.status === 401 ? t('loginError') : t('loginServerError'));
       }
     } catch {
-      setError(t('loginError'));
+      setError(t('loginServerError'));
     }
     setLoading(false);
   };
@@ -100,13 +100,6 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
                 )}
               </Button>
             </form>
-
-            <p className="text-center text-xs text-neutral-400 mt-6">
-              Default password:{' '}
-              <span className="font-mono font-semibold text-neutral-600 dark:text-neutral-300">
-                admin123
-              </span>
-            </p>
           </div>
         </div>
       </motion.div>
@@ -118,6 +111,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const t = useTranslations('admin');
   const ct = useTranslations('common');
   const pathname = usePathname();
+  const router = useRouter();
   const [authenticated, setAuthenticated] = useState(false);
   const [checking, setChecking] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -152,7 +146,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   if (!authenticated) {
-    return <AdminLogin onLogin={() => setAuthenticated(true)} />;
+    return (
+      <AdminLogin
+        onLogin={() => {
+          setAuthenticated(true);
+          router.refresh(); // Reload the dashboard figures with the new session
+        }}
+      />
+    );
   }
 
   const navItems = [

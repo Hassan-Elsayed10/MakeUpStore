@@ -11,6 +11,23 @@
     --border: 229 229 229;
     --card: 255 255 255;
     --card-foreground: 23 23 23;
+
+    --primary-50: 251 243 245;
+    --primary-100: 246 229 233;
+    --primary-200: 236 202 210;
+    --primary-300: 222 164 178;
+    --primary-400: 204 122 144;
+    --primary-500: 176 71 100;
+    --primary-600: 138 36 67;
+    --primary-700: 112 26 54;
+    --primary-800: 92 24 47;
+    --primary-900: 66 16 31;
+    --primary-950: 40 9 18;
+    --pistachio-100: 239 245 222;
+    --pistachio-200: 224 235 194;
+    --pistachio-300: 205 223 159;
+    --pistachio-400: 181 203 124;
+    --pistachio-700: 77 97 34;
   }
 
   .dark {
@@ -107,4 +124,69 @@ html.dark {
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* Christmas mode: berry red, evergreen and gold. Dates are in src/lib/season.ts */
+html[data-season="christmas"] {
+  --primary-50: 253 244 243;
+  --primary-100: 251 229 227;
+  --primary-200: 246 203 200;
+  --primary-300: 236 159 154;
+  --primary-400: 221 106 101;
+  --primary-500: 198 58 58;
+  --primary-600: 168 30 38;
+  --primary-700: 138 22 32;
+  --primary-800: 20 69 47;
+  --primary-900: 14 51 35;
+  --primary-950: 8 35 26;
+  --pistachio-100: 251 241 211;
+  --pistachio-200: 247 226 168;
+  --pistachio-300: 237 203 117;
+  --pistachio-400: 217 173 71;
+  --pistachio-700: 107 78 18;
+}
+
+html:not([data-season="christmas"]) .season-only {
+  display: none !important;
+}
+
+.snow-track {
+  position: absolute;
+  inset-block: 0;
+  animation: snow-fall linear infinite;
+}
+
+.bulb {
+  animation: bulb-glow 2.8s ease-in-out infinite;
+}
+
+.santa-wave {
+  transform-origin: 223px 216px;
+  animation: santa-wave 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes santa-wave {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(10deg); }
+}
+
+@keyframes snow-fall {
+  from { transform: translate(0, -5%); }
+  50% { transform: translate(18px, 50%); }
+  to { transform: translate(0, 105%); }
+}
+
+@keyframes bulb-glow {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-track {
+    display: none;
+  }
+
+  .bulb,
+  .santa-wave {
+    animation: none;
+  }
 }

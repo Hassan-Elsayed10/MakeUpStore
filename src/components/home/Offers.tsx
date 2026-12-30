@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { buttonStyles } from '@/components/ui/Button';
 import { ProductCard } from '@/components/products/ProductCard';
+import { Snowfall } from '@/components/season/Snowfall';
 import type { Product } from '@/types/product';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef } from 'react';
@@ -23,8 +24,9 @@ export function Offers({ products }: { products: Product[] }) {
   };
 
   return (
-    <section className="py-16 lg:py-24 bg-primary-800 text-white overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-end justify-between gap-6">
+    <section className="relative py-16 lg:py-24 bg-primary-800 text-white overflow-hidden">
+      <Snowfall />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-end justify-between gap-6">
         <div>
           <h2 className="text-3xl lg:text-4xl font-semibold">{t('specialOffers')}</h2>
           <p className="mt-2 text-primary-100">{t('offersSubtitle')}</p>
@@ -44,7 +46,7 @@ export function Offers({ products }: { products: Product[] }) {
 
       <div
         ref={railRef}
-        className="mt-10 flex gap-4 lg:gap-6 overflow-x-auto scrollbar-hide snap-x scroll-px-4 sm:scroll-px-6 px-4 sm:px-6 lg:px-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:scroll-px-[max(2rem,calc((100vw-80rem)/2+2rem))] pb-2"
+        className="relative mt-10 flex gap-4 lg:gap-6 overflow-x-auto scrollbar-hide snap-x scroll-px-4 sm:scroll-px-6 px-4 sm:px-6 lg:px-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:scroll-px-[max(2rem,calc((100vw-80rem)/2+2rem))] pb-2"
       >
         {products.map((product) => (
           <div key={product.id} className="w-[44vw] max-w-[13rem] sm:w-64 sm:max-w-none shrink-0 snap-start">

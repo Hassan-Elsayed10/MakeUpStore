@@ -1,10 +1,14 @@
 import { db } from '@/db';
 import { products, categories, orders } from '@/db/schema';
 import { count, eq, sum } from 'drizzle-orm';
+import { isAdmin } from '@/lib/auth';
 import { AdminDashboardClient } from './AdminDashboardClient';
 
 export default async function AdminPage() {
   let stats = { products: 0, categories: 0, orders: 0, revenue: '0' };
+
+  // The layout shows the login form; never send real figures before that.
+  if (!isAdmin()) return <AdminDashboardClient stats={stats} />;
 
   try {
     const [productCount] = await db.select({ value: count() }).from(products);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 import { db } from '@/db';
 import { products, productVariants } from '@/db/schema';
 import { desc } from 'drizzle-orm';
@@ -19,6 +20,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { nameEn, nameAr, descriptionEn, descriptionAr, price, discountPrice, isOnSale, image, categoryId, featured, outOfStock, variants } = body;

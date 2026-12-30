@@ -11,19 +11,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Wine, taken from the shadows of the rose logo
+        // Wine, taken from the shadows of the rose logo. Values live in globals.css so a season can override them
         primary: {
-          50: '#fbf3f5',
-          100: '#f6e5e9',
-          200: '#eccad2',
-          300: '#dea4b2',
-          400: '#cc7a90',
-          500: '#b04764',
-          600: '#8a2443',
-          700: '#701a36',
-          800: '#5c182f',
-          900: '#42101f',
-          950: '#280912',
+          50: 'rgb(var(--primary-50) / <alpha-value>)',
+          100: 'rgb(var(--primary-100) / <alpha-value>)',
+          200: 'rgb(var(--primary-200) / <alpha-value>)',
+          300: 'rgb(var(--primary-300) / <alpha-value>)',
+          400: 'rgb(var(--primary-400) / <alpha-value>)',
+          500: 'rgb(var(--primary-500) / <alpha-value>)',
+          600: 'rgb(var(--primary-600) / <alpha-value>)',
+          700: 'rgb(var(--primary-700) / <alpha-value>)',
+          800: 'rgb(var(--primary-800) / <alpha-value>)',
+          900: 'rgb(var(--primary-900) / <alpha-value>)',
+          950: 'rgb(var(--primary-950) / <alpha-value>)',
         },
         // Neutrals with a slight rose tint
         neutral: {
@@ -40,11 +40,11 @@ const config: Config = {
           950: '#140f12',
         },
         pistachio: {
-          100: '#eff5de',
-          200: '#e0ebc2',
-          300: '#cddf9f',
-          400: '#b5cb7c',
-          700: '#4d6122',
+          100: 'rgb(var(--pistachio-100) / <alpha-value>)',
+          200: 'rgb(var(--pistachio-200) / <alpha-value>)',
+          300: 'rgb(var(--pistachio-300) / <alpha-value>)',
+          400: 'rgb(var(--pistachio-400) / <alpha-value>)',
+          700: 'rgb(var(--pistachio-700) / <alpha-value>)',
         },
         blush: '#dccacc',
         accent: {

@@ -57,6 +57,8 @@
     "variant": "Variant",
     "variants": "Variants",
     "reviews": "Reviews",
+    "playMusic": "Play Christmas music",
+    "stopMusic": "Stop Christmas music",
     "searchPlaceholder": "Search products",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -70,6 +72,7 @@
     "wholesaleNote": "Wholesale prices from the first piece"
   },
   "home": {
+    "christmasGreeting": "Merry Christmas and a Happy New Year",
     "heroTitle": "Beauty at wholesale prices, from the first piece",
     "heroSubtitle": "Genuine makeup, skincare, hair care and tools from our showroom in Souq Souria, Alexandria. Order online and confirm on WhatsApp.",
     "shopNow": "Shop Now",
@@ -213,6 +216,7 @@
     "password": "Password",
     "loginButton": "Login",
     "loginError": "Invalid password",
+    "loginServerError": "Login is not working right now. This is a server problem, not your password.",
     "logout": "Logout",
     "confirmDelete": "Are you sure you want to delete this item?",
     "adminPanel": "Admin Control Panel",

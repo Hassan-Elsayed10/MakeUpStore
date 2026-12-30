@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 import { db } from '@/db';
 import { reviews, products } from '@/db/schema';
 import { desc, eq } from 'drizzle-orm';
 
 export async function GET() {
+  const denied = requireAdmin();
+  if (denied) return denied;
+
   try {
     const allReviews = await db
       .select({

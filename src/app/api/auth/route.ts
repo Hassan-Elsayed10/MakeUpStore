@@ -1,21 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createAdminToken, isCorrectPassword } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
+  if (!process.env.ADMIN_PASSWORD) {
+    console.error('[POST /api/auth] ADMIN_PASSWORD is not set');
+    return NextResponse.json({ error: 'Admin login is not configured' }, { status: 500 });
+  }
+
   try {
     const body = await request.json();
     const { password } = body;
 
-    if (!password || password !== process.env.ADMIN_PASSWORD) {
+    if (!isCorrectPassword(password)) {
       return NextResponse.json({ error: 'Invalid password' }, { status: 401 });
     }
 
     const cookieStore = await cookies();
-    cookieStore.set('admin_session', 'authenticated', {
+    cookieStore.set(ADMIN_COOKIE, createAdminToken(), {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24, // 24 hours
+      maxAge: ADMIN_SESSION_SECONDS,
       path: '/',
     });
 
@@ -27,6 +33,6 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE() {
   const cookieStore = await cookies();
-  cookieStore.delete('admin_session');
+  cookieStore.delete(ADMIN_COOKIE);
   return NextResponse.json({ success: true });
 }
